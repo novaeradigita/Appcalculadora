@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>App Calculadora Pro</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Courier New', monospace;
+}
+
+body {
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(270deg, #0f2027, #203a43, #2c5364, #000);
+    background-size: 600% 600%;
+    animation: gradient 12s ease infinite;
+}
+
+@keyframes gradient {
+    0% {background-position: 0% 50%;}
+    50% {background-position: 100% 50%;}
+    100% {background-position: 0% 50%;}
+}
+
+.app {
+    background: #0a0a0a;
+    padding: 20px;
+    border-radius: 20px;
+    width: 320px;
+    box-shadow: 0 0 30px rgba(0,0,0,0.8);
+}
+
+.clock {
+    text-align: center;
+    color: #00ffcc;
+    margin-bottom: 15px;
+}
+
+.clock .time {
+    font-size: 26px;
+}
+
+.clock .date {
+    font-size: 14px;
+    opacity: 0.7;
+}
+
+.display {
+    background: #000;
+    color: #00ffcc;
+    font-size: 32px;
+    padding: 15px;
+    text-align: right;
+    border-radius: 10px;
+    margin-bottom: 15px;
+    min-height: 50px;
+    overflow-x: auto;
+}
+
+.buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+}
+
+button {
+    padding: 15px;
+    border: none;
+    border-radius: 10px;
+    font-size: 18px;
+    background: #1a1a1a;
+    color: #fff;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+button:hover {
+    background: #00ffcc;
+    color: #000;
+}
+
+.equal {
+    grid-column: span 2;
+    background: #00ffcc;
+    color: #000;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <div class="clock">
+        <div class="time" id="time">00:00:00</div>
+        <div class="date" id="date">--</div>
+    </div>
+
+    <div class="display" id="display">0</div>
+
+    <div class="buttons">
+        <button onclick="clearDisplay()">C</button>
+        <button onclick="add('%')">%</button>
+        <button onclick="add('/')">÷</button>
+        <button onclick="add('*')">×</button>
+
+        <button onclick="add('7')">7</button>
+        <button onclick="add('8')">8</button>
+        <button onclick="add('9')">9</button>
+        <button onclick="add('-')">-</button>
+
+        <button onclick="add('4')">4</button>
+        <button onclick="add('5')">5</button>
+        <button onclick="add('6')">6</button>
+        <button onclick="add('+')">+</button>
+
+        <button onclick="add('1')">1</button>
+        <button onclick="add('2')">2</button>
+        <button onclick="add('3')">3</button>
+        <button onclick="calculate()">=</button>
+
+        <button onclick="add('0')" class="equal">0</button>
+        <button onclick="add('.')">.</button>
+    </div>
+
+</div>
+
+<script>
+let display = document.getElementById("display");
+
+// Adicionar número/operação
+function add(value) {
+    if (display.innerText === "0") {
+        display.innerText = value;
+    } else {
+        display.innerText += value;
+    }
+}
+
+// Limpar
+function clearDisplay() {
+    display.innerText = "0";
+}
+
+// Calcular (mais seguro que eval puro)
+function calculate() {
+    try {
+        let result = Function('"use strict"; return (' + display.innerText + ')')();
+        display.innerText = result;
+    } catch {
+        display.innerText = "Erro";
+    }
+}
+
+// Teclado físico
+document.addEventListener("keydown", (e) => {
+    if (!isNaN(e.key) || "+-*/.%".includes(e.key)) {
+        add(e.key);
+    } else if (e.key === "Enter") {
+        calculate();
+    } else if (e.key === "Backspace") {
+        display.innerText = display.innerText.slice(0, -1) || "0";
+    }
+});
+
+// RELÓGIO
+function updateClock() {
+    let now = new Date();
+
+    let h = String(now.getHours()).padStart(2, '0');
+    let m = String(now.getMinutes()).padStart(2, '0');
+    let s = String(now.getSeconds()).padStart(2, '0');
+
+    let date = now.toLocaleDateString('pt-BR', {
+        weekday: 'short',
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric'
+    });
+
+    document.getElementById("time").innerText = `${h}:${m}:${s}`;
+    document.getElementById("date").innerText = date;
+}
+
+setInterval(updateClock, 1000);
+updateClock();
+</script>
+
+</body>
+</html>
